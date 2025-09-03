@@ -15,7 +15,7 @@ jobs:
     
     strategy:
       matrix:
-        java: ['11', '17', '21']
+        java: ['21']
     
     name: Build with Java ${{ matrix.java }}
 
@@ -61,7 +61,7 @@ jobs:
           
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
-        if: matrix.java == '17'
+        if: matrix.java == '21'
         with:
           name: j2mod-artifacts
           path: |
@@ -71,5 +71,5 @@ jobs:
 
       # Optional: Uploads the full dependency graph to GitHub to improve the quality of Dependabot alerts
       - name: Update dependency graph
-        if: matrix.java == '17'
+        if: matrix.java == '21'
         uses: advanced-security/maven-dependency-submission-action@571e99aab1055c2e71a1e2309b9691de18d6b7d6
