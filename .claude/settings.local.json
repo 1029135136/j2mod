@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "Bash(mvn:*)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(yamllint:*)"
     ],
     "deny": [],
     "ask": []
