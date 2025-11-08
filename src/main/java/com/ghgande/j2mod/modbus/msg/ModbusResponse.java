@@ -112,6 +112,42 @@ public abstract class ModbusResponse extends ModbusMessageImpl {
             case Modbus.READ_MEI:
                 response = new ReadMEIResponse();
                 break;
+            case Modbus.READ_VERSION_REGISTER:
+                response = new ReadVersionRegisterResponse();
+                break;
+            case Modbus.READ_DEVICE_PARAMETER:
+                response = new ReadDeviceParameterResponse();
+                break;
+            case Modbus.WRITE_DEVICE_PARAMETER:
+                response = new WriteDeviceParameterResponse();
+                break;
+            case Modbus.READ_DEVICE_CONFIG:
+                response = new ReadDeviceConfigResponse();
+                break;
+            case Modbus.WRITE_DEVICE_CONFIG:
+                response = new WriteDeviceConfigResponse();
+                break;
+            case Modbus.WRITE_DEVICE_INFO:
+                response = new WriteDeviceInfoResponse();
+                break;
+            case Modbus.READ_LOG_REGISTER:
+                response = new ReadLogRegisterResponse();
+                break;
+            case Modbus.CLEAR_LOG_REGISTER:
+                response = new ClearLogRegisterResponse();
+                break;
+            case Modbus.READ_SCRIPT_REGISTER:
+                response = new ReadScriptRegisterResponse();
+                break;
+            case Modbus.WRITE_SCRIPT_REGISTER:
+                response = new WriteScriptRegisterResponse();
+                break;
+            case Modbus.READ_DATA_STATISTICS:
+                response = new ReadDataStatisticsResponse();
+                break;
+            case Modbus.WRITE_DATA_STATISTICS:
+                response = new WriteDataStatisticsResponse();
+                break;
             default:
                 if ((functionCode & 0x80) != 0) {
                     response = new ExceptionResponse(functionCode);

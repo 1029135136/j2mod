@@ -1,0 +1,200 @@
+/*
+ * Copyright 2002-2016 jamod & j2mod development teams
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.ghgande.j2mod.modbus.msg;
+
+import com.ghgande.j2mod.modbus.Modbus;
+import com.ghgande.j2mod.modbus.net.AbstractModbusListener;
+import com.ghgande.j2mod.modbus.procimg.IllegalAddressException;
+import com.ghgande.j2mod.modbus.procimg.ProcessImage;
+import com.ghgande.j2mod.modbus.procimg.Register;
+import com.ghgande.j2mod.modbus.procimg.SimpleRegister;
+
+import java.io.DataInput;
+import java.io.DataOutput;
+import java.io.IOException;
+import java.util.Arrays;
+
+/**
+ * Class implementing a <tt>WriteDeviceInfoRequest</tt>.
+ * This is a non-standard function code (0x47) for writing device information
+ * (such as UID) to special devices.
+ *
+ * Each info register is 2 bytes, same as standard Modbus registers.
+ *
+ * @author j2mod development team
+ * @version 2.0
+ */
+public class WriteDeviceInfoRequest extends ModbusRequest {
+
+    private int reference;
+    private Register[] registers;
+
+    /**
+     * Constructs a new <tt>WriteDeviceInfoRequest</tt> instance with a
+     * given starting reference and values to be written.
+     *
+     * @param first     the address of the first info register to write to.
+     * @param registers the registers to be written.
+     */
+    public WriteDeviceInfoRequest(int first, Register[] registers) {
+        setFunctionCode(Modbus.WRITE_DEVICE_INFO);
+        setReference(first);
+        setRegisters(registers);
+        setDataLength(5 + (registers == null ? 0 : registers.length * 2));
+    }
+
+    /**
+     * Constructs a new <tt>WriteDeviceInfoRequest</tt> instance.
+     */
+    public WriteDeviceInfoRequest() {
+        setFunctionCode(Modbus.WRITE_DEVICE_INFO);
+        setDataLength(5);
+    }
+
+    @Override
+    public ModbusResponse getResponse() {
+        return updateResponseWithHeader(new WriteDeviceInfoResponse());
+    }
+
+    @Override
+    public ModbusResponse createResponse(AbstractModbusListener listener) {
+        WriteDeviceInfoResponse response;
+        Register[] regs;
+
+        // 1. get process image
+        ProcessImage procimg = listener.getProcessImage(getUnitID());
+
+        // 2. get registers
+        try {
+            regs = procimg.getRegisterRange(getReference(), getWordCount());
+            // 3. set Register values
+            for (int i = 0; i < regs.length; i++) {
+                regs[i].setValue(this.getRegister(i).getValue());
+            }
+        }
+        catch (IllegalAddressException iaex) {
+            return createExceptionResponse(Modbus.ILLEGAL_ADDRESS_EXCEPTION);
+        }
+
+        response = (WriteDeviceInfoResponse)getResponse();
+        response.setReference(getReference());
+        response.setWordCount(getWordCount());
+
+        return response;
+    }
+
+    public int getReference() {
+        return reference;
+    }
+
+    public void setReference(int ref) {
+        this.reference = ref;
+    }
+
+    public synchronized Register[] getRegisters() {
+        if (registers == null) {
+            return new Register[0];
+        }
+        Register[] dest = new Register[registers.length];
+        System.arraycopy(registers, 0, dest, 0, dest.length);
+        return dest;
+    }
+
+    public synchronized void setRegisters(Register[] registers) {
+        if (registers == null) {
+            this.registers = null;
+            setDataLength(5);
+        }
+        else {
+            this.registers = Arrays.copyOf(registers, registers.length);
+            setDataLength(5 + registers.length * 2);
+        }
+    }
+
+    public Register getRegister(int index) throws IndexOutOfBoundsException {
+        if (index < 0) {
+            throw new IndexOutOfBoundsException(index + " < 0");
+        }
+        if (index >= getWordCount()) {
+            throw new IndexOutOfBoundsException(index + " > " + getWordCount());
+        }
+        return registers[index];
+    }
+
+    public int getRegisterValue(int index) throws IndexOutOfBoundsException {
+        return getRegister(index).toUnsignedShort();
+    }
+
+    public int getByteCount() {
+        return getWordCount() * 2;
+    }
+
+    public int getWordCount() {
+        if (registers == null) {
+            return 0;
+        }
+        return registers.length;
+    }
+
+    @Override
+    public void writeData(DataOutput output) throws IOException {
+        output.write(getMessage());
+    }
+
+    @Override
+    public void readData(DataInput input) throws IOException {
+        reference = input.readUnsignedShort();
+        int registerCount = input.readUnsignedShort();
+        int byteCount = input.readUnsignedByte();
+
+        byte[] buffer = new byte[byteCount];
+        input.readFully(buffer, 0, byteCount);
+
+        int offset = 0;
+        registers = new Register[registerCount];
+
+        for (int register = 0; register < registerCount; register++) {
+            registers[register] = new SimpleRegister(buffer[offset], buffer[offset + 1]);
+            offset += 2;
+        }
+    }
+
+    @Override
+    public byte[] getMessage() {
+        int len = 5;
+        if (registers != null) {
+            len += registers.length * 2;
+        }
+
+        byte[] result = new byte[len];
+        int registerCount = registers != null ? registers.length : 0;
+
+        result[0] = (byte)((reference >> 8) & 0xff);
+        result[1] = (byte)(reference & 0xff);
+        result[2] = (byte)((registerCount >> 8) & 0xff);
+        result[3] = (byte)(registerCount & 0xff);
+        result[4] = (byte)(registerCount * 2);
+
+        int offset = 5;
+        for (int i = 0; i < registerCount; i++) {
+            byte[] bytes = registers[i].toBytes();
+            result[offset++] = bytes[0];
+            result[offset++] = bytes[1];
+        }
+
+        return result;
+    }
+}

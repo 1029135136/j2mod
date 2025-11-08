@@ -154,6 +154,116 @@ public interface Modbus {
     int READ_MEI_VENDOR_INFO = 14;
 
     /**
+1     * <tt>read version register</tt>
+     *
+     * Non-standard function code for reading device software and hardware version.
+     * This is a vendor-specific extension for special devices.
+     */
+    int READ_VERSION_REGISTER = 0x42;
+
+    /**
+     * <tt>read device parameter</tt>
+     *
+     * Non-standard function code for reading device parameters.
+     * This is a vendor-specific extension for special devices.
+     * Each parameter register is 2 bytes, same as standard Modbus registers.
+     */
+    int READ_DEVICE_PARAMETER = 0x43;
+
+    /**
+     * <tt>write device parameter</tt>
+     *
+     * Non-standard function code for writing device parameters.
+     * This is a vendor-specific extension for special devices.
+     * Each parameter register is 2 bytes, same as standard Modbus registers.
+     */
+    int WRITE_DEVICE_PARAMETER = 0x44;
+
+    /**
+     * <tt>read device config</tt>
+     *
+     * Non-standard function code for reading device configuration.
+     * This is a vendor-specific extension for special devices.
+     * Each config register is 2 bytes, same as standard Modbus registers.
+     */
+    int READ_DEVICE_CONFIG = 0x45;
+
+    /**
+     * <tt>write device config</tt>
+     *
+     * Non-standard function code for writing device configuration.
+     * This is a vendor-specific extension for special devices.
+     * Each config register is 2 bytes, same as standard Modbus registers.
+     */
+    int WRITE_DEVICE_CONFIG = 0x46;
+
+    /**
+     * <tt>write device info</tt>
+     *
+     * Non-standard function code for writing device information (such as UID).
+     * This is a vendor-specific extension for special devices.
+     * Each info register is 2 bytes, same as standard Modbus registers.
+     */
+    int WRITE_DEVICE_INFO = 0x47;
+
+    /**
+     * <tt>read log register</tt>
+     *
+     * Non-standard function code for reading log registers.
+     * This is a vendor-specific extension for special devices.
+     * Each log entry is 8 bytes (equivalent to 4 standard Modbus registers).
+     * The count parameter represents the number of log entries, not standard registers.
+     */
+    int READ_LOG_REGISTER = 0x65;
+
+    /**
+     * <tt>clear log register</tt>
+     *
+     * Non-standard function code for clearing log registers.
+     * This is a vendor-specific extension for special devices.
+     * This command clears the specified log entries from the device.
+     */
+    int CLEAR_LOG_REGISTER = 0x66;
+
+    /**
+     * <tt>read script register</tt>
+     *
+     * Non-standard function code for reading script registers.
+     * This is a vendor-specific extension for special devices.
+     * Each script entry is 8 bytes (equivalent to 4 standard Modbus registers).
+     * The count parameter represents the number of script entries, not standard registers.
+     */
+    int READ_SCRIPT_REGISTER = 0x67;
+
+    /**
+     * <tt>write script register</tt>
+     *
+     * Non-standard function code for writing script registers.
+     * This is a vendor-specific extension for special devices.
+     * Each script entry is 8 bytes (equivalent to 4 standard Modbus registers).
+     */
+    int WRITE_SCRIPT_REGISTER = 0x68;
+
+    /**
+     * <tt>read data statistics</tt>
+     *
+     * Non-standard function code for reading data statistics.
+     * This is a vendor-specific extension for special devices.
+     * Each data entry is 8 bytes (equivalent to 4 standard Modbus registers).
+     * The count parameter represents the number of data entries, not standard registers.
+     */
+    int READ_DATA_STATISTICS = 0x69;
+
+    /**
+     * <tt>write data statistics</tt>
+     *
+     * Non-standard function code for writing data statistics.
+     * This is a vendor-specific extension for special devices.
+     * Each data entry is 8 bytes (equivalent to 4 standard Modbus registers).
+     */
+    int WRITE_DATA_STATISTICS = 0x6A;
+
+    /**
      * Defines the byte representation of the coil state <b>on</b>.
      */
     int COIL_ON = (byte)255;

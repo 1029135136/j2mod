@@ -98,6 +98,42 @@ public abstract class ModbusRequest extends ModbusMessageImpl {
             case Modbus.READ_MEI:
                 request = new ReadMEIRequest();
                 break;
+            case Modbus.READ_VERSION_REGISTER:
+                request = new ReadVersionRegisterRequest();
+                break;
+            case Modbus.READ_DEVICE_PARAMETER:
+                request = new ReadDeviceParameterRequest();
+                break;
+            case Modbus.WRITE_DEVICE_PARAMETER:
+                request = new WriteDeviceParameterRequest();
+                break;
+            case Modbus.READ_DEVICE_CONFIG:
+                request = new ReadDeviceConfigRequest();
+                break;
+            case Modbus.WRITE_DEVICE_CONFIG:
+                request = new WriteDeviceConfigRequest();
+                break;
+            case Modbus.WRITE_DEVICE_INFO:
+                request = new WriteDeviceInfoRequest();
+                break;
+            case Modbus.READ_LOG_REGISTER:
+                request = new ReadLogRegisterRequest();
+                break;
+            case Modbus.CLEAR_LOG_REGISTER:
+                request = new ClearLogRegisterRequest();
+                break;
+            case Modbus.READ_SCRIPT_REGISTER:
+                request = new ReadScriptRegisterRequest();
+                break;
+            case Modbus.WRITE_SCRIPT_REGISTER:
+                request = new WriteScriptRegisterRequest();
+                break;
+            case Modbus.READ_DATA_STATISTICS:
+                request = new ReadDataStatisticsRequest();
+                break;
+            case Modbus.WRITE_DATA_STATISTICS:
+                request = new WriteDataStatisticsRequest();
+                break;
             default:
                 request = new IllegalFunctionRequest(functionCode);
                 break;
